@@ -10,7 +10,23 @@
     "url": "https://example.com/event",
     "slidesUrl": "https://example.com/slides"
   },
-  "talks": [{
+  "talks": [
+    {
+      "id": "2027-aps-global-physics-summit-ising",
+      "title": "Transverse-field evolution of magnetic order and excitations in the triangular-lattice Ising antiferromagnet",
+      "event": "APS Global Physics Summit 2027",
+      "location": "Atlanta, GA, USA",
+      "date": "2027-04-11",
+      "type": "Talk"
+    },
+    {
+      "id": "2027-epiqs-postdoctoral-symposium-ising",
+      "title": "Transverse-field evolution of magnetic order and excitations in the triangular-lattice Ising antiferromagnet",
+      "event": "Moore Foundation EPiQS Postdoctoral Symposium 2027",
+      "date": "2027-01-01",
+      "type": "Talk"
+    },
+    {
     "id": "2026-aps-march-meeting-cupzn",
     "title": "Quasiparticle Interactions in the Spin-1/2 Heisenberg Spin Chain CuPzN",
     "event": "APS Global Physics Summit 2026",

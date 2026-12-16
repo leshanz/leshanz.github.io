@@ -15,8 +15,9 @@ npm run dev
 npm run check
 ```
 
-The check command runs ESLint, validates publication/talk records and local
-asset references, type-checks the application, and creates a production build.
+The check command runs ESLint, unit/structure tests (`npm run test:unit`),
+validates publication/talk records and local asset references, type-checks the
+application, and creates a production build.
 
 ## Updating publications
 

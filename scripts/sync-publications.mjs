@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
@@ -8,7 +9,7 @@ const overridesUrl = new URL("../src/data/publication-overrides.json", import.me
 const scholarBase = "https://scholar.google.com";
 const scholarUrl = `${scholarBase}/citations?user=${profileId}&hl=en&pagesize=100`;
 
-function decodeHtml(value) {
+export function decodeHtml(value) {
   return value
     .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
     .replace(/&#x([\da-f]+);/gi, (_, code) => String.fromCodePoint(Number.parseInt(code, 16)))
@@ -19,7 +20,7 @@ function decodeHtml(value) {
     .replaceAll("&gt;", ">");
 }
 
-function textFromHtml(value) {
+export function textFromHtml(value) {
   return decodeHtml(
     value
       .replace(/<svg[^>]*aria-label="([^"]+)"[^>]*>[\s\S]*?<\/svg>/gi, "$1")
@@ -27,21 +28,21 @@ function textFromHtml(value) {
   ).replace(/\s+/g, " ").trim();
 }
 
-function normalizeTitle(value) {
+export function normalizeTitle(value) {
   return value
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
 
-function titleSimilarity(left, right) {
+export function titleSimilarity(left, right) {
   const a = new Set(normalizeTitle(left).split(" "));
   const b = new Set(normalizeTitle(right).split(" "));
   const intersection = [...a].filter((word) => b.has(word)).length;
   return intersection / Math.max(a.size, b.size, 1);
 }
 
-function parseScholar(html) {
+export function parseScholar(html) {
   const rows = [...html.matchAll(/<tr class="gsc_a_tr">([\s\S]*?)<\/tr>/g)];
 
   return rows.map(([, row]) => {
@@ -102,6 +103,12 @@ async function crossrefMetadata(publication) {
   };
 }
 
+export function mergePublicationRecord(previous, publication, crossref, override) {
+  const merged = { ...previous, ...publication, ...crossref, ...(override ?? {}) };
+  delete merged.preprintUrl;
+  return merged;
+}
+
 async function main() {
   const response = await fetch(scholarUrl, {
     headers: {
@@ -141,9 +148,7 @@ async function main() {
     } catch {
       // Scholar data remains usable when Crossref is temporarily unavailable.
     }
-    const merged = { ...previous, ...publication, ...crossref, ...(overrides[publication.id] ?? {}) };
-    delete merged.preprintUrl;
-    enriched.push(merged);
+    enriched.push(mergePublicationRecord(previous, publication, crossref, overrides[publication.id]));
   }
 
   enriched.sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
@@ -161,4 +166,7 @@ async function main() {
   console.log(`Updated ${enriched.length} publications from Google Scholar.`);
 }
 
-await main();
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  await main();
+}

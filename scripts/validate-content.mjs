@@ -4,12 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-async function readJson(relativePath) {
-  const contents = await readFile(path.join(projectRoot, relativePath), "utf8");
-  return JSON.parse(contents);
-}
-
-function validateRecords(records, collectionName, requiredFields) {
+export function validateRecords(records, collectionName, requiredFields) {
   if (!Array.isArray(records)) {
     throw new Error(`${collectionName} must be an array.`);
   }
@@ -29,7 +24,7 @@ function validateRecords(records, collectionName, requiredFields) {
   }
 }
 
-function validateUrls(records, collectionName, fields) {
+export function validateUrls(records, collectionName, fields) {
   for (const [index, record] of records.entries()) {
     for (const field of fields) {
       if (!record[field]) continue;
@@ -44,7 +39,7 @@ function validateUrls(records, collectionName, fields) {
   }
 }
 
-function isValidIsoDate(value) {
+export function isValidIsoDate(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return false;
 
@@ -55,28 +50,9 @@ function isValidIsoDate(value) {
     && date.getUTCDate() === day;
 }
 
-async function validateLocalAssets() {
-  const source = await readFile(path.join(projectRoot, "src/main.tsx"), "utf8");
-  const assetPattern = /["'](\/[^"'?#]+\.(?:gif|jpe?g|pdf|png|svg|webp))["']/gi;
-  const assets = new Set([...source.matchAll(assetPattern)].map((match) => match[1]));
-
-  for (const asset of assets) {
-    await access(path.join(projectRoot, "public", asset.slice(1)));
-  }
-
-  return assets.size;
-}
-
-async function main() {
-  const publicationData = await readJson("src/data/publications.json");
-  const talkData = await readJson("src/data/talks.json");
-  const publications = publicationData.publications;
-  const talks = talkData.talks;
-
+export function validatePublications(publications) {
   validateRecords(publications, "publications", ["id", "title", "authors", "year", "scholarUrl"]);
-  validateRecords(talks, "talks", ["id", "title", "event", "date"]);
   validateUrls(publications, "publications", ["scholarUrl", "journalUrl"]);
-  validateUrls(talks, "talks", ["url", "slidesUrl"]);
 
   for (const [index, publication] of publications.entries()) {
     if (!Number.isInteger(publication.year)) {
@@ -92,18 +68,57 @@ async function main() {
       throw new Error(`publications[${index}] contains a preprint URL.`);
     }
   }
+}
+
+export function validateTalks(talks) {
+  validateRecords(talks, "talks", ["id", "title", "event", "date"]);
+  validateUrls(talks, "talks", ["url", "slidesUrl"]);
 
   for (const [index, talk] of talks.entries()) {
     if (!isValidIsoDate(talk.date)) {
       throw new Error(`talks[${index}].date must be a valid ISO YYYY-MM-DD date.`);
     }
   }
-
-  const assetCount = await validateLocalAssets();
-  console.log(`Validated ${publications.length} publications, ${talks.length} talks, and ${assetCount} local assets.`);
 }
 
-main().catch((error) => {
-  console.error(`Content validation failed: ${error.message}`);
-  process.exitCode = 1;
-});
+export async function validateLocalAssets(rootDir = projectRoot) {
+  const source = await readFile(path.join(rootDir, "src/main.tsx"), "utf8");
+  const assetPattern = /["'](\/[^"'?#]+\.(?:gif|jpe?g|pdf|png|svg|webp))["']/gi;
+  const assets = new Set([...source.matchAll(assetPattern)].map((match) => match[1]));
+
+  for (const asset of assets) {
+    await access(path.join(rootDir, "public", asset.slice(1)));
+  }
+
+  return assets.size;
+}
+
+export async function validateContent(rootDir = projectRoot) {
+  const publicationData = JSON.parse(await readFile(path.join(rootDir, "src/data/publications.json"), "utf8"));
+  const talkData = JSON.parse(await readFile(path.join(rootDir, "src/data/talks.json"), "utf8"));
+  const publications = publicationData.publications;
+  const talks = talkData.talks;
+
+  validatePublications(publications);
+  validateTalks(talks);
+
+  const assetCount = await validateLocalAssets(rootDir);
+  return {
+    publicationCount: publications.length,
+    talkCount: talks.length,
+    assetCount,
+  };
+}
+
+async function main() {
+  const { publicationCount, talkCount, assetCount } = await validateContent();
+  console.log(`Validated ${publicationCount} publications, ${talkCount} talks, and ${assetCount} local assets.`);
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  main().catch((error) => {
+    console.error(`Content validation failed: ${error.message}`);
+    process.exitCode = 1;
+  });
+}
