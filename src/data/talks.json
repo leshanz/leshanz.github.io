@@ -23,6 +23,7 @@
       "id": "2027-epiqs-postdoctoral-symposium-ising",
       "title": "Transverse-field evolution of magnetic order and excitations in the triangular-lattice Ising antiferromagnet",
       "event": "Moore Foundation EPiQS Postdoctoral Symposium 2027",
+      "location": "Chicago, IL, USA",
       "date": "2027-01-01",
       "type": "Talk"
     },
@@ -32,7 +33,7 @@
     "event": "APS Global Physics Summit 2026",
     "location": "Denver, CO, USA",
     "date": "2026-03-15",
-    "type": "Contributed talk"
+    "type": "Talk"
   },
   {
     "id": "2021-icrc",
@@ -40,7 +41,7 @@
     "event": "37th International Cosmic Ray Conference",
     "location": "Berlin, Germany",
     "date": "2021-07-21",
-    "type": "Contributed talk",
+    "type": "Talk",
     "url": "https://indico.desy.de/event/27991/"
   },
   {

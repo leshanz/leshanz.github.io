@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   decodeHtml,
+  isExcludedPublication,
   mergePublicationRecord,
   normalizeTitle,
   parseScholar,
@@ -89,5 +90,12 @@ describe("mergePublicationRecord", () => {
     assert.equal(merged.summary, "Custom summary");
     assert.equal(merged.citations, 5);
     assert.equal("preprintUrl" in merged, false);
+  });
+
+  it("identifies excluded publications via override.exclude", () => {
+    assert.equal(isExcludedPublication({ exclude: true }), true);
+    assert.equal(isExcludedPublication({ exclude: false }), false);
+    assert.equal(isExcludedPublication({ title: "Override" }), false);
+    assert.equal(isExcludedPublication(undefined), false);
   });
 });

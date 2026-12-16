@@ -120,13 +120,13 @@ function ResearchCards() {
 
 function PublicationList() {
   return (
-    <ol className="publication-list">
+    <ol className="publication-list" reversed>
       {publications.map((publication, index) => (
         <li className="publication" key={publication.id}>
           <div className="publication-year">{publication.year}</div>
           <div className="publication-copy">
             <h3>
-              <span className="publication-number" aria-hidden="true">{index + 1}.</span>
+              <span className="publication-number" aria-hidden="true">{publications.length - index}.</span>
               <span>{publication.title}</span>
             </h3>
             <p className="publication-citation">
@@ -159,7 +159,7 @@ function TalksList() {
   }
 
   return (
-    <ol className="publication-list">
+    <ol className="publication-list" reversed>
       {talks.map((talk, index) => {
         const year = /^\d{4}/.test(talk.date) ? talk.date.slice(0, 4) : "";
         const details = [talk.type, talk.event, talk.location].filter(Boolean).join(" · ");
@@ -169,7 +169,7 @@ function TalksList() {
             <div className="publication-year">{year}</div>
             <div className="publication-copy">
               <h3>
-                <span className="publication-number" aria-hidden="true">{index + 1}.</span>
+                <span className="publication-number" aria-hidden="true">{talks.length - index}.</span>
                 <span>{talk.title}</span>
               </h3>
               <p className="publication-citation">{details}</p>

@@ -103,6 +103,10 @@ async function crossrefMetadata(publication) {
   };
 }
 
+export function isExcludedPublication(override) {
+  return Boolean(override?.exclude);
+}
+
 export function mergePublicationRecord(previous, publication, crossref, override) {
   const merged = { ...previous, ...publication, ...crossref, ...(override ?? {}) };
   delete merged.preprintUrl;
@@ -141,6 +145,8 @@ async function main() {
 
   const enriched = [];
   for (const publication of fetched) {
+    const override = overrides[publication.id];
+    if (isExcludedPublication(override)) continue;
     const previous = existingById.get(publication.id) ?? {};
     let crossref = {};
     try {
@@ -148,7 +154,7 @@ async function main() {
     } catch {
       // Scholar data remains usable when Crossref is temporarily unavailable.
     }
-    enriched.push(mergePublicationRecord(previous, publication, crossref, overrides[publication.id]));
+    enriched.push(mergePublicationRecord(previous, publication, crossref, override));
   }
 
   enriched.sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));

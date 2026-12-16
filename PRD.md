@@ -67,7 +67,6 @@
 - Open questions —
   - Should `summary` fields in `src/data/publication-overrides.json` be rendered in `PublicationList` or kept metadata-only? (Owner: User / project owner)
   - Can empty untracked local directories (`.openai/`, `app/`, `build/`, `db/`, `drizzle/`, `examples/`, `worker/`) be removed from the local working tree? (Owner: User / project owner)
-  - Should `UebtZRa9Y70C` (APS Global Physics Summit 2026 abstract, also listed in `talks.json`) remain in `publications.json`? (Owner: User / project owner)
   - Are explicit success metrics or additional site sections planned? (Owner: User / project owner)
 
 ## Revision history
